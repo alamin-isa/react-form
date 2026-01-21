@@ -12,6 +12,8 @@ const SignupForm = () => {
     password: "",
     confirmPassword: "",
     agreeTerms: false,
+    gender: "",
+    country: "",
   });
 
   const [errors, setErrors] = useState({
@@ -20,6 +22,8 @@ const SignupForm = () => {
     password: "",
     confirmPassword: "",
     agreeTerms: "",
+    gender: "",
+    country: "",
   });
 
   const handleInputChange = (e) => {
@@ -60,10 +64,25 @@ const SignupForm = () => {
       case "agreeTerms":
         if (!value) error = "You must agree to the terms";
         break;
+
+      case "gender":
+        if (!value) error = "Please select your gender";
+        break;
+
+      case "country":
+        if (!value) error = "Please select your country";
+        break;
     }
     return error;
   };
 
+  const handleBlur = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    const fieldValue = type === "checkbox" ? checked : value;
+    const error = validateField(name, fieldValue);
+    setErrors({ ...errors, [name]: error });
+  };
   // const handleSignup = (e) => {
   //   e.preventDefault();
 
@@ -73,9 +92,15 @@ const SignupForm = () => {
   const handleSignup = (e) => {
     e.preventDefault();
 
-    validateField(field, formData[field]);
+    let hasError = false;
     let newErrors = {};
-    Object.keys(formData);
+    Object.keys(formData).forEach((field, index) => {
+      const error = validateField(field, formData[field]);
+      if (error) {
+        newErrors[field] = error;
+        hasError = true;
+      }
+    });
     // [name, email, password, confirmPassword, agreeTerms]
 
     // if (formData.name.trim().length < 3) {
@@ -99,8 +124,10 @@ const SignupForm = () => {
     // }
     // console.log(newErrors);
     setErrors(newErrors);
-
-    console.log("formData", formData);
+    if (!hasError) {
+      console.log("formData", formData);
+      alert("Signup Successful");
+    }
   };
 
   return (
@@ -112,6 +139,7 @@ const SignupForm = () => {
           value={formData.name}
           onChange={handleInputChange}
           placeholder="Enter your name"
+          onBlur={handleBlur}
         />
         {/* {errors.name && <p>Name must contain three or more characters</p>} */}
         {errors.name && <p style={{ color: "red" }}>{errors.name}</p>}
@@ -123,9 +151,9 @@ const SignupForm = () => {
           value={formData.email}
           onChange={handleInputChange}
           placeholder="Email"
+          onBlur={handleBlur}
         />
         {errors.email && <p style={{ color: "red" }}>{errors.email}</p>}
-
         <br />
         <br />
         <input
@@ -134,8 +162,8 @@ const SignupForm = () => {
           value={formData.password}
           onChange={handleInputChange}
           placeholder="Password"
+          onBlur={handleBlur}
         />
-
         {errors.password && <p style={{ color: "red" }}>{errors.password}</p>}
         <br />
         <br />
@@ -145,25 +173,66 @@ const SignupForm = () => {
           value={formData.confirmPassword}
           onChange={handleInputChange}
           placeholder="Confirm password"
+          onBlur={handleBlur}
         />
-
         {errors.confirmPassword && (
           <p style={{ color: "red" }}>{errors.confirmPassword}</p>
         )}
         <br />
         <br />
-
         <input
           type="checkbox"
           name="agreeTerms"
           onChange={handleInputChange}
           checked={formData.agreeTerms}
+          onBlur={handleBlur}
         />
-
         {errors.agreeTerms && (
           <p style={{ color: "red" }}>{errors.agreeTerms}</p>
         )}
-
+        <br />
+        <label>Gender:</label>
+        <br />
+        <input
+          type="radio"
+          name="gender"
+          value="male"
+          checked={formData.gender === "male"}
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+        />{" "}
+        Male
+        <br />
+        <input
+          type="radio"
+          name="gender"
+          value="female"
+          checked={formData.gender === "female"}
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+        />{" "}
+        Female
+        <br />
+        {errors.gender && <p style={{ color: "red" }}>{errors.gender}</p>}
+        <br />
+        <label>Country:</label>
+        <br />
+        <select
+          name="country"
+          value={formData.country}
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+        >
+          <option value="">Select Country</option>
+          <option value="usa">USA</option>
+          <option value="canada">Canada</option>
+          <option value="uk">UK</option>
+          <option value="india">India</option>
+          <option value="australia">Australia</option>
+        </select>
+        {errors.country && <p style={{ color: "red" }}>{errors.country}</p>}
+        <br />
+        <br />
         {/* disabled={!name || !email || !password || !confirmPassword} */}
         <button>Submit</button>
       </form>
